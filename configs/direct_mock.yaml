@@ -1,0 +1,20 @@
+name: direct_mock
+dataset_dir: data/tasks
+task_timeout_s: 120
+workers: 1
+
+llm:
+  provider: mock
+  model: mock-code
+  mock_solve_rate: 0.55
+  input_price_per_1m: 0.0
+  output_price_per_1m: 0.0
+  mock_seed: 12
+
+agent:
+  strategy: direct
+  max_steps: 2
+  prompt_file: data/prompts/system_direct.md
+
+tools:
+  enabled: [submit_solution]

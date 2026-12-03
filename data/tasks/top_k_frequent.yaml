@@ -1,0 +1,50 @@
+id: top_k_frequent
+title: 前 K 个高频元素
+difficulty: medium
+tags: [hash-map, heap, sorting]
+entry_point: top_k_frequent
+signature: "nums: list[int], k: int"
+time_limit_s: 5
+prompt: |
+  给定整数数组 nums 和整数 k，返回出现频率最高的 k 个元素。
+
+  要求：
+  - 按出现频率从高到低返回。
+  - 如果频率相同，按元素值从小到大返回，保证结果唯一。
+  - 时间复杂度优于 O(n log n) 为佳，O(n log k) 可接受。
+examples:
+  - args: [[1, 1, 1, 2, 2, 3], 2]
+    expected: [1, 2]
+  - args: [[1], 1]
+    expected: [1]
+cases:
+  - name: classic
+    args: [[1, 1, 1, 2, 2, 3], 2]
+    expected: [1, 2]
+  - name: single
+    args: [[1], 1]
+    expected: [1]
+  - name: tie_by_value
+    args: [[4, 4, 5, 5, 6], 2]
+    expected: [4, 5]
+  - name: one_of_many
+    args: [[3, 0, 1, 0], 1]
+    expected: [0]
+  - name: all_unique
+    args: [[1, 2, 3], 3]
+    expected: [1, 2, 3]
+  - name: negatives
+    args: [[-1, -1, 2, 2, 3], 2]
+    expected: [-1, 2]
+reference_solution: |
+  from collections import Counter
+
+  def top_k_frequent(nums, k):
+      counts = Counter(nums)
+      ordered = sorted(counts.items(), key=lambda item: (-item[1], item[0]))
+      return [value for value, _ in ordered[:k]]
+wrong_solution: |
+  from collections import Counter
+
+  def top_k_frequent(nums, k):
+      return list(Counter(nums).keys())[:k]

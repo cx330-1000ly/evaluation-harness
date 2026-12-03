@@ -1,0 +1,59 @@
+id: valid_parentheses
+title: 有效的括号
+difficulty: easy
+tags: [string, stack]
+entry_point: is_valid
+signature: "s: str"
+time_limit_s: 5
+prompt: |
+  给定一个只包含字符 '('、')'、'{'、'}'、'['、']' 的字符串 s，判断字符串是否有效。
+
+  有效字符串需满足：
+  - 左括号必须用相同类型的右括号闭合。
+  - 左括号必须以正确的顺序闭合。
+  - 空字符串视为有效。
+examples:
+  - args: ["()[]{}"]
+    expected: true
+  - args: ["([)]"]
+    expected: false
+cases:
+  - name: simple_pair
+    args: ["()"]
+    expected: true
+  - name: all_types
+    args: ["()[]{}"]
+    expected: true
+  - name: wrong_type
+    args: ["(]"]
+    expected: false
+  - name: wrong_order
+    args: ["([)]"]
+    expected: false
+  - name: nested
+    args: ["{[]}"]
+    expected: true
+  - name: empty
+    args: [""]
+    expected: true
+  - name: unclosed
+    args: ["((("]
+    expected: false
+  - name: stray_close
+    args: ["]"]
+    expected: false
+reference_solution: |
+  def is_valid(s):
+      pairs = {")": "(", "]": "[", "}": "{"}
+      stack = []
+      for ch in s:
+          if ch in "([{":
+              stack.append(ch)
+          else:
+              if not stack or stack[-1] != pairs[ch]:
+                  return False
+              stack.pop()
+      return not stack
+wrong_solution: |
+  def is_valid(s):
+      return s.count("(") == s.count(")") and s.count("[") == s.count("]") and s.count("{") == s.count("}")

@@ -1,0 +1,71 @@
+id: min_window_substring
+title: 最小覆盖子串
+difficulty: hard
+tags: [string, sliding-window, hash-map]
+entry_point: min_window
+signature: "s: str, t: str"
+time_limit_s: 8
+prompt: |
+  给定字符串 s 和 t，请在 s 中找出包含 t 所有字符（包括重复字符）的最短子串。如果不存在这样的子串，返回空字符串。
+
+  说明：
+  - 对于 t 中重复的字符，子串中该字符的数量不能少于 t 中的数量。
+  - 题目保证答案唯一。
+  - 要求时间复杂度 O(m + n)，其中 m、n 分别为 s、t 的长度。
+examples:
+  - args: ["ADOBECODEBANC", "ABC"]
+    expected: "BANC"
+  - args: ["a", "a"]
+    expected: "a"
+cases:
+  - name: classic
+    args: ["ADOBECODEBANC", "ABC"]
+    expected: "BANC"
+  - name: single
+    args: ["a", "a"]
+    expected: "a"
+  - name: not_enough
+    args: ["a", "aa"]
+    expected: ""
+  - name: suffix
+    args: ["ab", "b"]
+    expected: "b"
+  - name: repeats
+    args: ["aaflslflsldkalskaaa", "aaa"]
+    expected: "aaa"
+  - name: middle_window
+    args: ["cabwefgewcwaefgcf", "cae"]
+    expected: "cwae"
+  - name: permutation
+    args: ["abc", "cba"]
+    expected: "abc"
+reference_solution: |
+  from collections import Counter
+
+  def min_window(s, t):
+      if not t or not s:
+          return ""
+      need = Counter(t)
+      missing = len(t)
+      left = 0
+      best = None
+      for right, ch in enumerate(s):
+          if need[ch] > 0:
+              missing -= 1
+          need[ch] -= 1
+          if missing == 0:
+              while need[s[left]] < 0:
+                  need[s[left]] += 1
+                  left += 1
+              window = s[left:right + 1]
+              if best is None or len(window) < len(best):
+                  best = window
+              need[s[left]] += 1
+              missing += 1
+              left += 1
+      return best or ""
+wrong_solution: |
+  def min_window(s, t):
+      if all(ch in s for ch in t):
+          return t
+      return ""

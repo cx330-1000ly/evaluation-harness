@@ -1,0 +1,61 @@
+id: log_summary
+title: 访问日志汇总
+difficulty: medium
+tags: [string, parsing, hash-map, development]
+entry_point: summarize_log
+signature: "lines: list[str]"
+time_limit_s: 5
+prompt: |
+  给定一组访问日志 lines，每行格式为：
+
+  `"<timestamp> <METHOD> <path> <status>"`
+
+  字段之间用空白字符分隔。请返回一个汇总字典：
+
+  - `total`：有效日志行数；
+  - `by_status`：每个状态码出现的次数，键为字符串；
+  - `top_path`：出现次数最多的路径；如果并列，取字典序最小的路径；没有有效行时返回空字符串。
+
+  字段数不等于 4 的行视为无效，直接忽略。
+examples:
+  - args: [["2024-01-01T10:00:00 GET /api/users 200", "2024-01-01T10:00:01 POST /api/users 201", "2024-01-01T10:00:02 GET /api/users 200"]]
+    expected: {total: 3, by_status: {"200": 2, "201": 1}, top_path: "/api/users"}
+  - args: [[]]
+    expected: {total: 0, by_status: {}, top_path: ""}
+cases:
+  - name: basic
+    args: [["2024-01-01T10:00:00 GET /api/users 200", "2024-01-01T10:00:01 POST /api/users 201", "2024-01-01T10:00:02 GET /api/users 200", "2024-01-01T10:00:03 GET /api/health 200"]]
+    expected: {total: 4, by_status: {"200": 3, "201": 1}, top_path: "/api/users"}
+  - name: empty
+    args: [[]]
+    expected: {total: 0, by_status: {}, top_path: ""}
+  - name: tie_break
+    args: [["t GET /b 200", "t GET /a 200", "t GET /b 404", "t GET /a 500"]]
+    expected: {total: 4, by_status: {"200": 2, "404": 1, "500": 1}, top_path: "/a"}
+  - name: malformed_lines
+    args: [["bad line", "t GET /ok 500", "too many fields here 200", "t POST /ok 201"]]
+    expected: {total: 2, by_status: {"201": 1, "500": 1}, top_path: "/ok"}
+  - name: single
+    args: [["2024-06-01T00:00:00 DELETE /items/1 204"]]
+    expected: {total: 1, by_status: {"204": 1}, top_path: "/items/1"}
+  - name: status_mix
+    args: [["t GET /x 200", "t GET /x 200", "t GET /y 500", "t GET /y 500", "t GET /z 200"]]
+    expected: {total: 5, by_status: {"200": 3, "500": 2}, top_path: "/x"}
+reference_solution: |
+  def summarize_log(lines):
+      total = 0
+      by_status = {}
+      by_path = {}
+      for line in lines:
+          parts = line.split()
+          if len(parts) != 4:
+              continue
+          _, _, path, status = parts
+          total += 1
+          by_status[status] = by_status.get(status, 0) + 1
+          by_path[path] = by_path.get(path, 0) + 1
+      top_path = min(by_path, key=lambda p: (-by_path[p], p)) if by_path else ""
+      return {"total": total, "by_status": by_status, "top_path": top_path}
+wrong_solution: |
+  def summarize_log(lines):
+      return {"total": len(lines), "by_status": {}, "top_path": ""}

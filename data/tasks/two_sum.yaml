@@ -1,0 +1,50 @@
+id: two_sum
+title: 两数之和
+difficulty: easy
+tags: [array, hash-map]
+entry_point: two_sum
+signature: "nums: list[int], target: int"
+time_limit_s: 5
+prompt: |
+  给定一个整数数组 nums 和一个整数目标值 target，请找出数组中和为 target 的两个整数，并返回它们的下标。
+
+  要求：
+  - 返回下标列表 [i, j]，且必须满足 i < j。
+  - 题目保证恰好存在一个答案，同一个元素不能使用两次。
+  - 时间复杂度应为 O(n)。
+examples:
+  - args: [[2, 7, 11, 15], 9]
+    expected: [0, 1]
+  - args: [[3, 2, 4], 6]
+    expected: [1, 2]
+cases:
+  - name: basic
+    args: [[2, 7, 11, 15], 9]
+    expected: [0, 1]
+  - name: middle_pair
+    args: [[3, 2, 4], 6]
+    expected: [1, 2]
+  - name: duplicates
+    args: [[3, 3], 6]
+    expected: [0, 1]
+  - name: negatives
+    args: [[-1, -2, -3, -4, -5], -8]
+    expected: [2, 4]
+  - name: zeros
+    args: [[0, 4, 3, 0], 0]
+    expected: [0, 3]
+  - name: two_elements
+    args: [[1, 2], 3]
+    expected: [0, 1]
+reference_solution: |
+  def two_sum(nums, target):
+      seen = {}
+      for i, value in enumerate(nums):
+          need = target - value
+          if need in seen:
+              return [seen[need], i]
+          seen[value] = i
+      return []
+wrong_solution: |
+  def two_sum(nums, target):
+      return [0, 0]

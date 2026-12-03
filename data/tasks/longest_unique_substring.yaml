@@ -1,0 +1,58 @@
+id: longest_unique_substring
+title: 无重复字符的最长子串
+difficulty: medium
+tags: [string, sliding-window, hash-map]
+entry_point: length_of_longest_substring
+signature: "s: str"
+time_limit_s: 5
+prompt: |
+  给定一个字符串 s，请找出其中不含重复字符的最长子串的长度。
+
+  说明：
+  - s 可能为空，也可能包含空格和英文字母。
+  - 子串必须连续。
+  - 要求时间复杂度 O(n)。
+examples:
+  - args: ["abcabcbb"]
+    expected: 3
+  - args: ["bbbbb"]
+    expected: 1
+cases:
+  - name: classic
+    args: ["abcabcbb"]
+    expected: 3
+  - name: repeated
+    args: ["bbbbb"]
+    expected: 1
+  - name: mixed
+    args: ["pwwkew"]
+    expected: 3
+  - name: empty
+    args: [""]
+    expected: 0
+  - name: space
+    args: [" "]
+    expected: 1
+  - name: restart
+    args: ["dvdf"]
+    expected: 3
+  - name: repeat_late
+    args: ["abba"]
+    expected: 2
+  - name: longer
+    args: ["tmmzuxt"]
+    expected: 5
+reference_solution: |
+  def length_of_longest_substring(s):
+      last = {}
+      left = 0
+      best = 0
+      for right, ch in enumerate(s):
+          if ch in last and last[ch] >= left:
+              left = last[ch] + 1
+          last[ch] = right
+          best = max(best, right - left + 1)
+      return best
+wrong_solution: |
+  def length_of_longest_substring(s):
+      return len(set(s))
